@@ -1,0 +1,17 @@
+{
+  "name": "Η αυλή με τα 9 παιχνίδια",
+  "short_name": "Η αυλή",
+  "description": "Παιχνίδια για παιδιά 4–6 ετών: κυνηγητό, αριθμοί, γράμματα, μνήμη, μουσική, λαβύρινθος και ζωγραφική.",
+  "lang": "el",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d3a66",
+  "theme_color": "#1d5fae",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

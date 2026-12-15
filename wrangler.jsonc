@@ -1,0 +1,8 @@
+{
+  // Ένας Worker μόνο με στατικά αρχεία: σερβίρει ό,τι υπάρχει στον φάκελο public/.
+  "name": "avli-games",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./public"
+  }
+}

@@ -1,0 +1,23 @@
+"""Φτιάχνει το public/index.html από το src/index.html.
+
+Προσθέτει στο <head> τις γραμμές του src/head.html (noindex, εικονίδια, εγκατάσταση
+στην οθόνη του κινητού) και στο τέλος το service worker για παιχνίδι χωρίς ίντερνετ.
+Έτσι, για νέα έκδοση του παιχνιδιού αλλάζεις μόνο το src/index.html.
+"""
+import pathlib
+import re
+
+root = pathlib.Path(__file__).resolve().parent.parent
+html = (root / "src" / "index.html").read_text(encoding="utf-8")
+head = (root / "src" / "head.html").read_text(encoding="utf-8").strip()
+
+html = re.sub(r'<meta name="robots"[^>]*>\s*', "", html)
+html = html.replace("<head>", "<head>\n" + head, 1)
+if "navigator.serviceWorker" not in html:
+    sw = ('<script>if("serviceWorker" in navigator)addEventListener("load",'
+          '()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>\n')
+    html = html.replace("</body>", sw + "</body>", 1)
+
+out = root / "public" / "index.html"
+out.write_text(html, encoding="utf-8")
+print(f"OK: {out.relative_to(root)} ({len(html.encode('utf-8')):,} bytes)")
