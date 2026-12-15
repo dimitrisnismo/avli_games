@@ -144,7 +144,7 @@ p{font:500 42px/1.3 Comfortaa,"Trebuchet MS",sans-serif;margin:0}
 </section>
 
 <section id="s-end" class="scr dim" hidden>
-<div class="card"><h2>Μπράβο!</h2><div id="e-items" class="row"></div><img id="e-st" alt="Το αυτοκόλλητο της πίστας"><p id="e-fact"></p><div class="row"><button id="b-endmap"><svg class="bi" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 9l10-4 12 4 10-4v26l-10 4-12-4-10 4zM14 5v26M26 9v26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/></svg>Πίστες</button><button id="b-next" class="big"><svg class="bi" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6l24 14-24 14z"/></svg>Επόμενη</button></div></div>
+<div class="card"><h2>Μπράβο!</h2><div id="e-items" class="row"></div><img id="e-st" alt="Το αυτοκόλλητο της πίστας"><p id="e-fact"></p><div class="row"><button id="b-endhome" class="ico" aria-label="Όλα τα παιχνίδια"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 3 19h5v15h9v-9h6v9h9V19h5z"/></svg></button><button id="b-endmap"><svg class="bi" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 9l10-4 12 4 10-4v26l-10 4-12-4-10 4zM14 5v26M26 9v26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/></svg>Πίστες</button><button id="b-next" class="big"><svg class="bi" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6l24 14-24 14z"/></svg>Επόμενη</button></div></div>
 </section>
 
 <section id="s-out" class="scr dim" hidden>
@@ -1052,8 +1052,8 @@ document.addEventListener('fullscreenchange',fsBtn);document.addEventListener('w
 
 /* ---------- interface ---------- */
 const SCR=[...document.querySelectorAll('.scr')];
-function show(id){for(const s of SCR)if(s.id!=='s-rot')s.hidden=s.id!=='s-'+id;game.screen=id;$('#pgear').hidden=!(id==='title'||id==='sleep'||id==='portal');if(id)$('#bubble').hidden=true;fsBtn()}
-function hideAll(){for(const s of SCR)if(s.id!=='s-rot')s.hidden=true;game.screen=null;$('#pgear').hidden=true;fsBtn()}
+function show(id){for(const s of SCR)if(s.id!=='s-rot')s.hidden=s.id!=='s-'+id;game.screen=id;$('#pgear').hidden=!(id==='title'||id==='sleep'||id==='portal');if(id)$('#bubble').hidden=true;fsBtn();navArm()}
+function hideAll(){for(const s of SCR)if(s.id!=='s-rot')s.hidden=true;game.screen=null;$('#pgear').hidden=true;fsBtn();navArm()}
 function hud(on){$('#hud').hidden=!on}
 function hudRound(){const me=game.child.sp,chaser=game.rd.ch,runner=game.rd.ru;
  $('#pc').src=IMG[chaser];$('#pr').src=IMG[runner];$('#pc').className=chaser===me?'me':'';$('#pr').className=runner===me?'me':'';
@@ -1103,8 +1103,8 @@ function unlock(){audioInit();if(unlocked)return;unlocked=true;try{if(VO.dev){co
 for(const ev of['pointerdown','touchend','click'])document.addEventListener(ev,()=>unlock(),{capture:true});
 const on=(id,fn)=>$(id).addEventListener('click',e=>{unlock();fn(e)});
 on('#b-play',()=>{goFull();startFlow(nextLevel())});on('#b-full',goFull);on('#b-pfull',goFull);on('#b-map',showMap);on('#b-album',showAlbum);on('#b-mapback',showTitle);on('#b-albback',showTitle);
-on('#b-go',()=>startRound(game.cardRound));on('#b-next',afterEnd);on('#b-endmap',showMap);on('#b-outok',showTitle);
-on('#b-resume',resume);on('#b-pmap',showMap);on('#b-phome',showTitle);on('#b-pclose',closeParent);on('#b-rot',()=>{game.rotOk=true;rotCheck()});
+on('#b-go',()=>startRound(game.cardRound));on('#b-next',afterEnd);on('#b-endmap',showMap);on('#b-endhome',()=>{stopVoice();showPortal()});on('#b-outok',showTitle);
+on('#b-resume',resume);on('#b-pmap',showMap);on('#b-phome',()=>{stopVoice();showPortal()});on('#b-pclose',closeParent);on('#b-rot',()=>{game.rotOk=true;rotCheck()});
 hold($('#pause'),pauseGame,openParent);hold($('#pgear'),null,openParent);
 
 /* ---------- taps in the world ---------- */
@@ -1133,7 +1133,13 @@ const PG={g:null,inst:null,timers:[],ask:'',hint:null,lastAct:0,idleMs:2800,demo
 const PROG=(()=>{const p=store.get('prog',{});return p&&typeof p==='object'&&!Array.isArray(p)?p:{}})();
 const prog=id=>PROG[id]||(PROG[id]={lv:0,st:0});
 const saveProg=()=>store.set('prog',PROG);
-const FLOOR={market:2,code:2,abc:2,seq:1,mem:2,orch:2,maze:2};
+const NAV=window.__avliNav||(window.__avliNav={armed:false});
+function navArm(){const N=window.__avliNav,s=game.screen;if(!N||N.armed||s==='portal'||s==='sleep')return;try{history.pushState({avli:1},'');N.armed=true}catch(e){}}
+function navUp(){const s=game.screen;stopVoice();if(!$('#s-parent').hidden)return closeParent();if(game.state==='mg')return showPortal();
+ if(game.state==='play'||game.state==='tsak')return pauseGame();if(s==='title')return showPortal();if(s&&s!=='portal'&&s!=='sleep')return showTitle()}
+addEventListener('popstate',()=>{NAV.armed=false;navUp();setTimeout(navArm,60)});
+document.addEventListener('pointerup',()=>setTimeout(navArm,90),true);document.addEventListener('click',()=>setTimeout(navArm,90),true);
+const FLOOR={market:2,code:2,abc:1,seq:1,mem:2,orch:2,maze:2};
 const curLv=g=>Math.min(Math.max(prog(g.id).lv,AGE56()?FLOOR[g.id]||0:0),g.n-1);
 function snd(n){if(n==='nope'&&game.state==='mg')PG.miss++;if(!AC)return;try{SFX[n]()}catch(e){}}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1336,14 +1342,15 @@ const ABC=[['Α','άλφα',1,[['αστέρι','⭐'],['αγελάδα','🐄'],
  ['Σ','σίγμα',1,[['σπίτι','🏠'],['σαλιγκάρι','🐌'],['σταφύλι','🍇'],['σοκολάτα','🍫'],['σύννεφο','☁️'],['σκαντζόχοιρος','🦔']]],['Τ','ταυ',1,[['τυρί','🧀'],['τρένο','🚂'],['τίγρης','🐯'],['τούρτα','🎂']]],
  ['Φ','φι',1,[['φράουλα','🍓'],['φεγγάρι','🌙'],['φωτιά','🔥'],['φάλαινα','🐳'],['φίδι','🐍']]],['Χ','χι',1,[['χελώνα','🐢'],['χιονάνθρωπος','⛄'],['χέρι','✋']]],['Ψ','ψι',0,[['ψάρι','🐟'],['ψωμί','🍞']]]];
 const AB=[[{m:'f',o:3,e:1},{m:'f',o:2,e:1}],[{m:'f',o:3},{m:'f',o:3,e:1}],[{m:'f',o:4},{m:'f',o:3}],[{m:'r',o:3},{m:'r',o:2,e:1}],[{m:'r',o:4},{m:'r',o:3,e:1}],[{m:'x',o:4},{m:'x',o:3}],[{m:'f',o:4,lc:1},{m:'f',o:3,lc:1,e:1}],[{m:'r',o:4,lc:1},{m:'r',o:3,lc:1,e:1}],[{m:'w',o:4},{m:'w',o:3,e:1}]];
+const ALT={'🌊':'Κ','💧':'Σ','🚢':'Π','🥛':'Π','⏰':'Ρ','🐰':'Λ','🐒':'Π','🎂':'Κ'};
 const upw=w=>w.normalize('NFD').replace(/́/g,'').normalize('NFC').toUpperCase();
 function gAbc(box,A){const C=AB[Math.min(A.lv,AB.length-1)][A.a5?0:1],LL=L=>C.lc?L.toLowerCase():L,N=5,pool=ABC.filter(r=>!C.e||r[2]);let k=0,cur=null,lock=true,last='';
  box.innerHTML='<div class="ab"><button class="ab-q" aria-label="Άκου ξανά"></button><div class="ab-o"></div></div>';
  const qb=box.querySelector('.ab-q'),ob=box.querySelector('.ab-o'),LN=L=>ABC.find(z=>z[0]===L)[1];
  function next(){if(k>=N){A.pip(N,N);return A.win()}A.pip(N,k);lock=false;let r;do r=pick(pool);while(r[0]===last);last=r[0];
-  const w=pick(r[3]),mode=C.m==='x'?pick(['f','r']):C.m,others=shuf(pool.filter(x=>x[0]!==r[0])).slice(0,C.o-1);cur={r,w,mode};
+  const w=pick(r[3]),mode=C.m==='x'?pick(['f','r']):C.m,others=shuf(pool.filter(x=>x[0]!==r[0]&&x[0]!==ALT[w[1]])).slice(0,C.o-1);cur={r,w,mode};
   if(mode!=='r'){qb.innerHTML=`<span class="e">${w[1]}</span><span class="spk">${SVGI.spk}</span>`+(mode==='w'?`<span class="w"><b>_</b>${upw(w[0]).slice(1)}</span>`:'');ob.innerHTML=shuf([r,...others]).map(x=>`<button class="abo" data-l="${x[0]}">${LL(x[0])}</button>`).join('');A.ask(mode==='w'?`${cap(w[0])}. Ποιο γράμμα λείπει;`:`${cap(w[0])}. Με ποιο γράμμα αρχίζει;`)}
-  else{qb.innerHTML=`<span class="L">${LL(r[0])}</span><span class="spk">${SVGI.spk}</span>`;cur.opts=shuf([[r[0],w],...others.map(x=>[x[0],pick(x[3])])]);
+  else{qb.innerHTML=`<span class="L">${LL(r[0])}</span><span class="spk">${SVGI.spk}</span>`;cur.opts=shuf([[r[0],w],...others.map(x=>{const c=x[3].filter(v=>ALT[v[1]]!==r[0]);return[x[0],pick(c.length?c:x[3])]})]);
    ob.innerHTML=cur.opts.map((o,i)=>`<button class="abo" data-i="${i}" aria-label="${o[1][0]}"><span class="e">${o[1][1]}</span></button>`).join('');A.ask(`Βρες κάτι που αρχίζει από ${r[1]}!`)}}
  qb.onclick=()=>{if(cur)talk(cur.mode!=='r'?cur.w[0]:cur.r[1],3)};
  ob.onclick=e=>{const b=e.target.closest('.abo');if(!b||b.disabled||lock)return;const{r,w}=cur;
@@ -1356,11 +1363,11 @@ function gAbc(box,A){const C=AB[Math.min(A.lv,AB.length-1)][A.a5?0:1],LL=L=>C.lc
 
 /* ---------- 4 · Τι έγινε πρώτα; story sequencing ---------- */
 const S3=[[['🌰','Φυτεύουμε ένα σποράκι.'],['🌱','Βγαίνει ένα φυτράκι.'],['🌷','Ανθίζει ένα λουλούδι!']],[['☁️','Μαζεύονται σύννεφα.'],['🌧️','Βρέχει πολύ.'],['🌈','Βγαίνει ουράνιο τόξο!']],
- [['🪣','Παίρνω το κουβαδάκι μου.'],['🏰','Φτιάχνω κάστρο στην άμμο.'],['🌊','Έρχεται ένα κύμα και το χαλάει!']],[['🍦','Παίρνω ένα παγωτό.'],['☀️','Κάνει πολλή ζέστη.'],['💧','Το παγωτό λιώνει!']]];
+ [['🪣','Παίρνω το κουβαδάκι μου.'],['🏰','Φτιάχνω κάστρο στην άμμο.'],['🌊','Έρχεται ένα κύμα και το χαλάει!']],[['🧦','Φοράω τις κάλτσες μου.'],['👟','Φοράω τα παπούτσια μου.'],['🏃','Βγαίνω έξω να παίξω!']]];
 const S4=[[['🥚','Ένα αυγό.'],['🐣','Σπάει και βγαίνει ένα κοτοπουλάκι.'],['🐥','Το κοτοπουλάκι μεγαλώνει.'],['🐔','Γίνεται κότα!']],
  [['🌨️','Χιονίζει.'],['⛄','Φτιάχνουμε χιονάνθρωπο.'],['☀️','Βγαίνει ο ήλιος.'],['💧','Ο χιονάνθρωπος λιώνει.']],
  [['🥚🥛','Βάζουμε αυγά και γάλα.'],['🥣','Τα ανακατεύουμε.'],['🎂','Ψήνουμε μια τούρτα.'],['🥳','Την τρώμε στο πάρτι!']],
- [['🛏️','Ξυπνάω.'],['🪥','Πλένω τα δόντια μου.'],['🥣','Τρώω πρωινό.'],['🎒','Πάω στο σχολείο.']],
+ [['🕯️','Ανάβουμε τα κεράκια.'],['🎂','Τραγουδάμε «Να ζήσεις».'],['💨','Σβήνουμε τα κεράκια.'],['🍰','Τρώμε τούρτα!']],
  [['🌅','Ξημερώνει.'],['☀️','Μεσημέρι, ο ήλιος είναι ψηλά.'],['🌇','Βραδιάζει.'],['🌙','Νύχτα, ώρα για ύπνο!']],
  [['🐭','Ο Τυρούλης πεινάει.'],['🧀','Βρίσκει ένα τυράκι.'],['😋','Το τρώει όλο!'],['😴','Και μετά κοιμάται.']],
  [['🌸','Ανθίζει η μηλιά.'],['🍏','Βγαίνει ένα μικρό μήλο.'],['🍎','Το μήλο κοκκινίζει.'],['🥧','Φτιάχνουμε μηλόπιτα!']]];
@@ -1396,7 +1403,7 @@ const REL=[{a:{i:'dog',w:'ο Αζόρ'},b:{i:'bone',w:'κοκαλάκι'},t:'Ο 
  {a:{e:'🐝',w:'μέλισσα'},b:{e:'🌸',w:'λουλούδι'},t:'Η μέλισσα πάει στο λουλούδι!'},{a:{e:'🐰',w:'κουνέλι'},b:{e:'🥕',w:'καρότο'},t:'Το κουνέλι τρώει καρότο!'},{a:{e:'🐒',w:'μαϊμού'},b:{e:'🍌',w:'μπανάνα'},t:'Η μαϊμού τρώει μπανάνα!'},
  {a:{e:'🐄',w:'αγελάδα'},b:{e:'🥛',w:'γάλα'},t:'Η αγελάδα μάς δίνει γάλα!'},{a:{e:'🐔',w:'κότα'},b:{e:'🥚',w:'αυγό'},t:'Η κότα κάνει αυγά!'},{a:{e:'🔑',w:'κλειδί'},b:{e:'🔒',w:'κλειδαριά'},t:'Το κλειδί ανοίγει την κλειδαριά!'},
  {a:{e:'🌧️',w:'βροχή'},b:{e:'☂️',w:'ομπρέλα'},t:'Όταν βρέχει, ανοίγουμε ομπρέλα!'},{a:{e:'🦷',w:'δόντι'},b:{e:'🪥',w:'οδοντόβουρτσα'},t:'Με την οδοντόβουρτσα πλένουμε τα δόντια!'},{a:{e:'🧦',w:'κάλτσα'},b:{e:'👟',w:'παπούτσι'},t:'Πρώτα κάλτσα και μετά παπούτσι!'}];
-function gMem(box,A){const M=MP[Math.min(A.lv,MP.length-1)],pairs=M[A.a5?0:1],rel=!!M[2],two=!!store.get('mem2',false);let turn=0,sc=[0,0],open=[],lock=false,found=0;
+function gMem(box,A){const M=MP[Math.min(A.lv,MP.length-1)],pairs=M[A.a5?0:1],rel=!!M[2],two=!!store.get('mem2',false);let turn=0,sc=[0,0],open=[],lock=false,found=0,mm=0;
  const cols=pairs===2?2:pairs===3?3:pairs<=8?4:pairs<=10?5:6,rows=pairs*2/cols,s=Math.min(220,Math.floor((1360-(cols-1)*18)/cols),Math.floor((600-(rows-1)*18)/rows));
  box.innerHTML=`<div class="mm"><div class="mm-top"><div class="mm-mode"><button data-m="0" aria-label="Παίζω μόνος">🧒</button><button data-m="1" aria-label="Παίζουμε δύο">🧒🧔</button></div><div class="mm-sc"></div></div><div class="mm-g" style="grid-template-columns:repeat(${cols},${s}px);--s:${s}px"></div></div>`;
  const q=x=>box.querySelector(x),g=q('.mm-g'),scb=q('.mm-sc'),mb=q('.mm-mode'),deck=rel?shuf(shuf(REL).slice(0,pairs).flatMap((p,k)=>[{...p.a,p:k,t:p.t},{...p.b,p:k,t:p.t}])):shuf(shuf(MF).slice(0,pairs).flatMap((f,k)=>[{...f,p:k},{...f,p:k}]));
@@ -1408,7 +1415,7 @@ function gMem(box,A){const M=MP[Math.min(A.lv,MP.length-1)],pairs=M[A.a5?0:1],re
   if(f1.p===f2.p)later(450,()=>{b1.classList.add('ok');b2.classList.add('ok');snd('safe');found++;if(two)sc[turn]++;hud2();
    if(found===pairs)return A.win({title:!two?'Μπράβο! Τα βρήκες όλα!':sc[0]>sc[1]?'Κέρδισες εσύ!':sc[1]>sc[0]?'Κέρδισε ο μπαμπάς!':'Ισοπαλία!',delay:600});
    A.say(rel?f1.t:pick(['Ζευγάρι!','Μπράβο, ζευγάρι!','Τα βρήκες!']),2);lock=false});
-  else later(1150,()=>{b1.classList.remove('up');b2.classList.remove('up');if(two){turn=1-turn;hud2();A.say(turn?'Σειρά του μπαμπά!':'Σειρά σου!',2)}lock=false})};
+  else later(1150,()=>{if(++mm>pairs)PG.miss++;b1.classList.remove('up');b2.classList.remove('up');if(two){turn=1-turn;hud2();A.say(turn?'Σειρά του μπαμπά!':'Σειρά σου!',2)}lock=false})};
  A.hint(()=>{if(lock)return null;const dn=shuf([...g.querySelectorAll('.mc:not(.up)')]);return dn.length>1?[{tap:dn[0]},{tap:dn[1]}]:null});
  hud2();A.ask(rel?(two?'Βρείτε ποια πάνε μαζί! Ο σκύλος με το κόκαλο, η μέλισσα με το λουλούδι. Ξεκινάς εσύ.':'Βρες ποια πάνε μαζί! Ο σκύλος με το κόκαλο, η μέλισσα με το λουλούδι.'):two?'Βρείτε τα ζευγάρια! Ξεκινάς εσύ.':'Βρες τα ζευγάρια! Γύρνα δύο κάρτες.');return{}}
 
@@ -1421,7 +1428,7 @@ function inst(i){if(!AC)return;const f=PADS[i].f;try{
  else if(i===3){tone(f*1.01,f,.75,'triangle',.32);tone(f*2,f*2,.25,'sine',.1)}
  else if(i===4){tone(f,f*1.012,.6,'sawtooth',.06);tone(f,f,.6,'triangle',.14)}
  else{tone(f,f,1.2,'sine',.24);tone(f*2.76,f*2.76,.6,'sine',.07)}}catch(e){}}
-const OR=[[[3,3],[3,2]],[[4,4],[3,3]],[[4,5],[4,3]],[[5,5],[4,4]],[[5,6],[4,5]],[[6,6],[5,5]],[[6,7],[5,6]],[[6,8],[6,6]],[[6,9],[6,7]],[[6,10],[6,7]],[[4,5,1],[3,3,1]],[[6,7,1],[4,4,1]]];
+const OR=[[[3,3],[3,2]],[[4,4],[3,3]],[[4,5],[4,3]],[[5,5],[4,4]],[[3,4,1],[3,2,1]],[[5,6],[4,5]],[[6,6],[5,5]],[[4,5,1],[3,3,1]],[[6,7],[5,6]],[[6,8],[6,6]],[[6,7,1],[4,4,1]],[[6,9],[6,7]]];
 function gOrch(box,A){const[np,goal,dark]=OR[Math.min(A.lv,OR.length-1)][A.a5?0:1],dur=A.a5?Math.max(.42,.64-Math.min(A.lv,8)*.025):.72;let seq=[],idx=0,busy=true,miss=0;
  box.innerHTML=`<div class="or${np===6?' six':''}"><div class="or-top"><img class="or-cat" src="${IMG.cat}" alt="Η Τσαχπίνα, η μαέστρος"><span class="ear" aria-hidden="true">👂</span></div><div class="or-pads${np===6?' six':''}">${PADS.slice(0,np).map((p,i)=>`<button class="opad" data-i="${i}" style="--pc:${p.c}" aria-label="όργανο ${i+1}">${p.e}</button>`).join('')}</div></div>`;
  const pads=[...box.querySelectorAll('.opad')],cat=box.querySelector('.or-cat'),oc=box.querySelector('.or');
@@ -1431,7 +1438,7 @@ function gOrch(box,A){const[np,goal,dark]=OR[Math.min(A.lv,OR.length-1)][A.a5?0:
   seq.forEach((n,j)=>later(500+j*ms,()=>{inst(n);if(!dark)lit(n,ms*.8)}));
   later(500+seq.length*ms+150,()=>{cat.classList.remove('play');oc.classList.remove('listen');oc.classList.add('yours');busy=false;A.ask('Σειρά σου!',2)})}
  box.querySelector('.or-pads').onclick=e=>{const b=e.target.closest('.opad');if(!b||busy)return;const n=+b.dataset.i;inst(n);lit(n,260);
-  if(n!==seq[idx]){busy=true;oc.classList.remove('yours');miss++;if(miss>=2&&seq.length>1){seq.pop();miss=0}A.ask('Ουπς! Άκου ξανά.',3);return later(1500,play)}
+  if(n!==seq[idx]){busy=true;oc.classList.remove('yours');miss++;PG.miss++;if(miss>=2&&seq.length>1){seq.pop();miss=0}A.ask('Ουπς! Άκου ξανά.',3);return later(1500,play)}
   idx++;if(idx<seq.length)return;busy=true;miss=0;oc.classList.remove('yours');
   if(seq.length>=goal){A.pip(goal,goal);return later(500,()=>A.win())}
   A.say(pick(['Μπράβο!','Τέλεια!','Ωραία!'])+' Μία νότα ακόμα!',3);add();later(1700,play)};
