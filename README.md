@@ -17,11 +17,11 @@
 
 ## Πρώτο στήσιμο
 
-1. Στο repo: **Settings → Secrets and variables → Actions → New repository secret**. Όνομα `CLOUDFLARE_API_TOKEN` και τιμή ένα Cloudflare API token με δικαίωμα επεξεργασίας Workers (πρότυπο «Edit Cloudflare Workers»).
+1. Στο repo: **Settings → Secrets and variables → Actions → New repository secret**. Όνομα `CLOUDFLARE_API_TOKEN` και τιμή ένα Cloudflare API token με δικαίωμα επεξεργασίας Workers. Στο Create token της Cloudflare: **Permission policies → Custom → Edit Cloudflare Workers**.
 2. **Actions → Deploy στο Cloudflare → Run workflow**. Από εκεί και πέρα, κάθε push στο `main` κάνει deploy μόνο του.
 3. Το site ανοίγει στο `https://avli-games.<το-subdomain-σου>.workers.dev`.
 
-Αν το token έχει πρόσβαση σε πάνω από έναν λογαριασμό Cloudflare, πρόσθεσε και το secret `CLOUDFLARE_ACCOUNT_ID` και βγάλε το `#` από τη γραμμή `accountId` στο workflow.
+Ο λογαριασμός Cloudflare όπου ανεβαίνει το site ορίζεται στο `account_id` του `wrangler.jsonc`.
 
 ## Νέα έκδοση του παιχνιδιού
 

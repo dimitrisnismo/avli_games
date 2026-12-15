@@ -1,6 +1,8 @@
 {
   // Ένας Worker μόνο με στατικά αρχεία: σερβίρει ό,τι υπάρχει στον φάκελο public/.
   "name": "avli-games",
+  // Ο λογαριασμός Cloudflare όπου ανεβαίνει το site.
+  "account_id": "36b2a7e7572c804117a7ad6061a5fd58",
   "compatibility_date": "2026-12-15",
   "assets": {
     "directory": "./public"

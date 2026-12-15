@@ -28,6 +28,4 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # Αν το token βλέπει πάνω από έναν λογαριασμό Cloudflare, πρόσθεσε και το
-          # secret CLOUDFLARE_ACCOUNT_ID και βγάλε το # από την επόμενη γραμμή.
-          # accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Ο λογαριασμός Cloudflare ορίζεται στο account_id του wrangler.jsonc.
