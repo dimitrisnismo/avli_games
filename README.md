@@ -4,28 +4,32 @@
 
 Περιέχει 9 παιχνίδια: κυνηγητό με σκύλο, γάτα και ποντίκι, αριθμούς, βελάκια-κώδικα, γράμματα, ιστορίες σε σειρά, μνήμη, μουσική, λαβύρινθο και ζωγραφική.
 
+**Site:** https://avli-games.dimitris-chortarias.workers.dev
+
 ## Δομή
 
 | Αρχείο | Τι κάνει |
 | --- | --- |
-| `src/index.html` | Το παιχνίδι. Για νέα έκδοση αλλάζεις μόνο αυτό. |
+| `src/index.html` | Το παιχνίδι, όπως βγαίνει από το Claude. |
 | `src/head.html` | Γραμμές που μπαίνουν στο `<head>`: noindex, εικονίδια, εγκατάσταση στο κινητό. |
 | `scripts/build.py` | Φτιάχνει το `public/index.html` από τα δύο παραπάνω. |
-| `public/` | Ό,τι ανεβαίνει στο Cloudflare: σελίδα, εικονίδια, `manifest`, `sw.js` για παιχνίδι χωρίς ίντερνετ, `robots.txt`, `_headers`. |
-| `wrangler.jsonc` | Ο Worker `avli-games`, μόνο με στατικά αρχεία. |
-| `.github/workflows/deploy.yml` | Κάθε push στο `main` κάνει deploy. |
+| `public/` | Ό,τι σερβίρει το Cloudflare: σελίδα, εικονίδια, `manifest`, `sw.js` για παιχνίδι χωρίς ίντερνετ, `robots.txt`, `_headers`. |
+| `wrangler.jsonc` | Ο Worker `avli-games` (μόνο στατικά αρχεία) και ο λογαριασμός Cloudflare. |
+| `.github/workflows/check-site.yml` | Χειροκίνητος έλεγχος ότι το site απαντά. |
 
-## Πρώτο στήσιμο
+## Πώς ανεβαίνει
 
-1. Στο repo: **Settings → Secrets and variables → Actions → New repository secret**. Όνομα `CLOUDFLARE_API_TOKEN` και τιμή ένα Cloudflare API token με δικαίωμα επεξεργασίας Workers. Στο Create token της Cloudflare: **Permission policies → Custom → Edit Cloudflare Workers**.
-2. **Actions → Deploy στο Cloudflare → Run workflow**. Από εκεί και πέρα, κάθε push στο `main` κάνει deploy μόνο του.
-3. Το site ανοίγει στο `https://avli-games.<το-subdomain-σου>.workers.dev`.
+Το repo είναι συνδεδεμένο με τον Worker `avli-games` μέσω του Workers Builds της Cloudflare. Κάθε push στο `main` ανεβαίνει μόνο του, χωρίς API token. Κάθε build φαίνεται ως check στο commit, και αναλυτικά στο Cloudflare, στον Worker `avli-games`.
 
-Ο λογαριασμός Cloudflare όπου ανεβαίνει το site ορίζεται στο `account_id` του `wrangler.jsonc`.
+Το Cloudflare ανεβάζει τον φάκελο `public/` όπως είναι, χωρίς να τρέχει το `build.py`. Γι' αυτό το `public/index.html` μπαίνει κι αυτό στο repo.
+
+Ένα commit με `[skip ci]` στο μήνυμα δεν ανεβαίνει.
 
 ## Νέα έκδοση του παιχνιδιού
 
-Αντικατάστησε το `src/index.html` με το νέο αρχείο και κάνε push. Το workflow ξαναφτιάχνει το `public/index.html` και το ανεβάζει.
+1. Αντικατάστησε το `src/index.html` με το νέο αρχείο.
+2. Τρέξε `python3 scripts/build.py` για να ξαναφτιαχτεί το `public/index.html`.
+3. Κάνε commit και τα δύο αρχεία και push στο `main`.
 
 Τοπική δοκιμή:
 

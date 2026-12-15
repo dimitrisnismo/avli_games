@@ -1,0 +1,22 @@
+name: Έλεγχος site
+
+# Χειροκίνητος έλεγχος (Actions → Έλεγχος site → Run workflow) ότι το site απαντά.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Τι σερβίρει το site
+        run: |
+          U=https://avli-games.dimitris-chortarias.workers.dev
+          for p in / /robots.txt /sw.js /manifest.webmanifest /icon-192.png; do
+            printf "== %-22s %s\n" "$p" "$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U$p")"
+          done
+          T=$(curl -s "$U/" | grep -o '<title>[^<]*</title>' | head -1)
+          echo "== title $T"
+          case "$T" in *αυλή*) echo "OK" ;; *) echo "::error::Η αρχική σελίδα δεν είναι το παιχνίδι"; exit 1 ;; esac

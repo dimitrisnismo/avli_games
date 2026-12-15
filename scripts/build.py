@@ -2,7 +2,8 @@
 
 Προσθέτει στο <head> τις γραμμές του src/head.html (noindex, εικονίδια, εγκατάσταση
 στην οθόνη του κινητού) και στο τέλος το service worker για παιχνίδι χωρίς ίντερνετ.
-Έτσι, για νέα έκδοση του παιχνιδιού αλλάζεις μόνο το src/index.html.
+Για νέα έκδοση: αλλάζεις το src/index.html, τρέχεις αυτό το script και κάνεις commit
+και το public/index.html. Το Cloudflare ανεβάζει τον φάκελο public/ όπως είναι.
 """
 import pathlib
 import re
