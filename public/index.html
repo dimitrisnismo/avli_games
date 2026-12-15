@@ -1492,5 +1492,116 @@ try{if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.h
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
+<!-- Πρόταση «Βάλε την Αυλή στην αρχική οθόνη». Μόνο στο site, όχι στο artifact.
+     Εμφανίζεται μία φορά ανά άνοιγμα, μόνο στην οθόνη με τα 9 παιχνίδια, σε κινητό ή tablet
+     που δεν την έχει ήδη εγκατεστημένη. Το × την κρύβει για 14 μέρες. -->
+<style>
+#a2hs{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;
+  width:min(620px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:14px;
+  padding:12px 12px 12px 14px;border-radius:24px;background:var(--cream,#fffaf0);color:var(--ink,#1c2b3d);
+  box-shadow:0 0 0 4px #ffd23f,0 12px 0 rgba(8,38,70,.35);
+  font:700 15px/1.35 Comfortaa,"Trebuchet MS",sans-serif;
+  transform:translate(-50%,160%);opacity:0;transition:transform .5s cubic-bezier(.2,1.35,.45,1),opacity .3s}
+#a2hs.on{transform:translate(-50%,0);opacity:1}
+#a2hs[hidden]{display:none}
+#a2hs img{width:54px;height:54px;border-radius:15px;flex:none}
+#a2hs .tx{flex:1;min-width:0}
+#a2hs b{display:block;font-size:17px;color:var(--blue,#1d5fae)}
+#a2hs small{display:block;margin-top:3px;font-size:13.5px;font-weight:700;color:#3d5574}
+#a2hs small svg{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin:0 2px}
+/* Το παιχνίδι έχει μεγάλα κουμπιά για παιδικά δάχτυλα σε όλη τη σελίδα· εδώ τα ακυρώνουμε. */
+#a2hs button{font:inherit;line-height:1.2;margin:0;border:0;min-height:0;transform:none;box-shadow:none;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#a2hs button:active{transform:none}
+#a2hs button:focus-visible{outline:3px solid var(--blue,#1d5fae);outline-offset:2px}
+#a2hs .go{flex:none;padding:11px 18px;border-radius:999px;background:var(--orange,#ff8a3d);color:#fff;font-size:16px;
+  box-shadow:0 4px 0 #d8661f}
+#a2hs .go:active{transform:translateY(3px);box-shadow:0 1px 0 #d8661f}
+#a2hs .x{flex:none;width:40px;height:40px;border-radius:50%;background:#e9eef5;color:#5a6f88;font-size:24px;line-height:40px;padding:0}
+@media (max-height:430px){
+  #a2hs{gap:10px;padding:8px 8px 8px 10px;font-size:14px}
+  #a2hs img{width:42px;height:42px;border-radius:12px}
+  #a2hs b{font-size:15px}
+  #a2hs small{font-size:12.5px}
+  #a2hs .go{padding:9px 14px;font-size:15px}
+}
+</style>
+<div id="a2hs" role="dialog" aria-label="Εγκατάσταση στην αρχική οθόνη" hidden>
+  <img src="/icon-192.png" alt="">
+  <div class="tx"><b>Βάλε την Αυλή στην αρχική οθόνη</b><small></small></div>
+  <button class="go" type="button" hidden>Εγκατάσταση</button>
+  <button class="x" type="button" aria-label="Όχι τώρα">×</button>
+</div>
+<script>
+(() => {
+  const KEY = "avli.a2hs", DAY = 864e5;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
+  const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+  const mm = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+  let topLevel = true;
+  try { topLevel = window.top === window.self; } catch (e) { topLevel = false; }
+  const installed = mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)") || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const touch = mm("(pointer: coarse)") || navigator.maxTouchPoints > 0;
+  const st = load();
+  if (!topLevel || installed || !touch || st.done || (st.until && Date.now() < st.until)) return;
+
+  const el = document.getElementById("a2hs"), msg = el.querySelector("small"),
+        go = el.querySelector(".go"), x = el.querySelector(".x");
+  const DOTS = '<svg viewBox="0 0 24 24" aria-label="τρεις τελείες"><circle cx="12" cy="12" r="11" fill="#dde6f1"/><g fill="#1c2b3d"><circle cx="7" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="17" cy="12" r="1.9"/></g></svg>';
+  const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="#1d5fae" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>';
+  const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="#1d5fae" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+
+  let deferred = null, kind = null, state = "idle", timer = null;
+  const portalOpen = () => {
+    const p = document.getElementById("s-portal"), r = document.getElementById("s-rot");
+    return !!p && !p.hidden && (!r || r.hidden) && document.visibilityState === "visible";
+  };
+
+  function show() {
+    if (kind === "ios") {
+      msg.innerHTML = "Στο Safari πάτα " + DOTS + " → " + SHARE + " Κοινοποίηση → " + PLUS + " «Προσθήκη στην οθόνη Αφετηρίας».";
+      go.hidden = true;
+    } else {
+      msg.textContent = "Ανοίγει σε πλήρη οθόνη, σαν εφαρμογή, και παίζει και χωρίς ίντερνετ.";
+      go.hidden = false;
+    }
+    el.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    state = "shown";
+  }
+  function hide() {
+    if (state !== "shown") { state = "done"; clearInterval(timer); return; }
+    state = "done"; clearInterval(timer);
+    el.classList.remove("on");
+    setTimeout(() => { el.hidden = true; }, 500);
+  }
+  // Μία φορά ανά άνοιγμα: περιμένει την οθόνη με τα παιχνίδια και κρύβεται όταν ανοίξει παιχνίδι.
+  function want(k) {
+    if (state !== "idle" || kind) return;
+    kind = k;
+    state = "waiting";
+    timer = setInterval(() => {
+      if (state === "waiting" && portalOpen()) show();
+      else if (state === "shown" && !portalOpen()) hide();
+    }, 700);
+  }
+
+  x.addEventListener("click", () => { save({ until: Date.now() + 14 * DAY }); hide(); });
+  go.addEventListener("click", async () => {
+    const ev = deferred; deferred = null;
+    if (!ev) return hide();
+    try {
+      ev.prompt();
+      const r = await ev.userChoice;
+      save(r && r.outcome === "accepted" ? { done: 1 } : { until: Date.now() + 3 * DAY });
+    } catch (e) {}
+    hide();
+  });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; setTimeout(() => want("android"), 1500); });
+  addEventListener("appinstalled", () => { save({ done: 1 }); hide(); });
+  if (ios) setTimeout(() => want("ios"), 3000);
+})();
+</script>
 </body>
 </html>
