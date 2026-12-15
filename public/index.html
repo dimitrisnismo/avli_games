@@ -347,6 +347,11 @@ button.opad.lit{filter:saturate(1.3) brightness(1.15);transform:scale(1.1);box-s
 button.arb.mul{background:#7a5cd6;box-shadow:0 10px 0 #4f3a99;font-size:50px}button.arb.mul:active{box-shadow:0 4px 0 #4f3a99}button.arb.mul.on{background:#ffb703;box-shadow:0 10px 0 #c48a00}
 .mz-w .kat{z-index:2}
 .bi{width:.92em;height:.92em;fill:currentColor;vertical-align:-.12em;margin-right:.32em;flex:none}
+#coach{position:absolute;left:50%;top:104px;z-index:8;display:flex;align-items:center;gap:14px;padding:8px 32px 8px 18px;border-radius:999px;background:#fff;border:6px solid #ffd23f;box-shadow:0 10px 0 rgba(8,38,70,.3);font:700 48px/1 Comfortaa,"Trebuchet MS",sans-serif;color:var(--blue);transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+#coach[hidden]{display:none}
+#coach .ce{font-size:60px;line-height:1}
+#coach.pop{animation:cpop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cpop{0%{transform:translateX(-50%) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #hand{position:absolute;left:0;top:0;width:110px;height:148px;z-index:7;pointer-events:none;transition-property:transform;transition-timing-function:cubic-bezier(.4,.1,.3,1);filter:drop-shadow(0 8px 6px rgba(8,38,70,.35))}
 #hand svg{width:100%;height:100%;transform-origin:41px 10px}
 #hand.tap svg{animation:htap .45s}
@@ -396,6 +401,7 @@ button.pt-done:active{box-shadow:0 2px 0 #2b7a3d}
 <div id="mg-box" class="mgbox"></div>
 <div id="mg-win" class="mgwin" hidden><div class="card"><h2 id="mg-wt">Μπράβο!</h2><img id="mg-wst" alt="Κέρδισες ένα αστέρι"><div class="row"><button id="mg-wh" class="ico" aria-label="Όλα τα παιχνίδια"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 3 19h5v15h9v-9h6v9h9V19h5z"/></svg></button><button id="mg-next" class="big"><svg class="bi" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6l24 14-24 14z"/></svg>Πάμε!</button></div></div></div>
 </section>
+<div id="coach" hidden aria-live="polite"><span class="ce"></span><b></b></div>
 <div id="hand" hidden><svg viewBox="0 0 64 86" aria-hidden="true"><path d="M24 6c4 0 7 3 7 7v19l3-1c4-1 7 1 8 4l1 2 3-1c4-1 7 2 7 6v2l2-.4c3-.4 6 2 6 6v12c0 13-9 22-22 22h-4c-9 0-15-5-19-12L5 54c-2-3-1-7 2-9 3-2 7-1 9 2l1 2V13c0-4 3-7 7-7z" fill="#fff" stroke="#1c2b3d" stroke-width="3.5" stroke-linejoin="round"/><path d="M31 33v12M43 37v9M55 42v7" fill="none" stroke="#1c2b3d" stroke-width="3" stroke-linecap="round"/></svg><i></i></div>
 
 </div>
@@ -416,7 +422,7 @@ const store={get(k,d){try{const v=localStorage.getItem('pkp.'+k);return v==null?
 const settings=Object.assign({voice:true,music:true,slow:false,minutes:15,age:'56'},store.get('settings',null)||{});
 let stickers=store.get('stickers',[]);if(!Array.isArray(stickers))stickers=[];
 const saveSet=()=>store.set('settings',settings);
-const AGE56=()=>settings.age!=='4',baseDiff=()=>AGE56()?(settings.slow?.72:.86):(settings.slow?.62:.74);
+const AGE56=()=>settings.age!=='4',baseDiff=()=>AGE56()?(settings.slow?.8:.96):(settings.slow?.62:.74);
 const FONT=s=>`700 ${s}px Comfortaa,"Trebuchet MS",sans-serif`;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -925,18 +931,18 @@ function startRound(r){placeRound(r);const R=game.rd,ch=game.child,ai=game.ai,me
  game.round=r;game.roundT=0;game.idle=0;game.hintT=T;game.hintAt=null;game.hides=0;game.said={};game.nestOpen=false;game.lastSpatial=T;
  game.items=game.childRole==='runner'?((AGE56()&&R.items5)||R.items||[]).map(id=>({id,x:game.N[id].x,y:game.N[id].y,got:false})):[];if(game.childRole==='runner'){game.got=0;game.gotSp=me}
  game.freeze=game.f0=2.1;game.grace=game.f0+(game.childRole==='runner'?1.5:.8);game.freezeWho=game.childRole==='runner'?'ai':'child';game.cdN=0;game.cdOn=ai.mode!=='sleep';
- game.state='play';hideAll();hudRound();
+ game.state='play';hideAll();hudRound();hint(1);if(game.hintAt){game.hintAt.t=game.f0+3;game.hintAt.demo=1}
  let line;
  if(game.childRole==='runner'){line=`${NM[ot].nom} σε κυνηγάει! Μάζεψε ${NUMW[game.items.length]} ${NM[me].items} και τρέξε ${NM[me].home}!`;if(!store.get('seen',false)){line+=' Πάτα εκεί που θέλεις να πας.';store.set('seen',true)}}
  else line=`Πάτα πάνω ${NM[ot].sto} για να ${NM[ot].pr} πιάσεις!`;
  say(line,3)}
 function updPlay(dt){const ch=game.child,ai=game.ai,L=game.L;game.roundT+=dt;game.idle+=dt;
  if(game.cdOn)while(game.cdN<4&&game.roundT>=game.cdN*game.f0/3){const fz=game.freezeWho==='ai'?ai:ch;floatText(game.cdN<3?String(game.cdN+1):'Πάμε!',fz.x,fz.y-235,'#1d5fae',game.cdN<3?100:84,.8);S(game.cdN<3?'tick':'whoosh');game.cdN++}
- if(game.freeze>0){game.freeze-=dt;if(game.freeze<=0){game.freeze=0;if(ai.mode==='sleep'){ai.mode='idle';ai.bub=SAYW[ai.sp];ai.bubT=1.2;S(VOX[ai.sp])}if(ch.pending&&!ch.seg){const p=ch.pending;ch.pending=null;goTo(ch,p)}if(!ch.seg&&!ch.path.length)hint(1)}}
+ if(game.freeze>0){game.freeze-=dt;if(game.freeze<=0){game.freeze=0;if(ai.mode==='sleep'){ai.mode='idle';ai.bub=SAYW[ai.sp];ai.bubT=1.2;S(VOX[ai.sp])}if(ch.pending&&!ch.seg){const p=ch.pending;ch.pending=null;goTo(ch,p)}if(!ch.seg&&!ch.path.length){hint(1);if(game.hintAt)game.hintAt.demo=1}}}
  const fzA=game.freeze>0&&game.freezeWho==='ai',fzC=game.freeze>0&&game.freezeWho==='child';
- if(game.childRole==='runner'){const a5=AGE56();let m=game.diff*(1+Math.max(0,game.roundT-(a5?30:40))*.012)*Math.min(1,.35+.65*Math.max(0,game.roundT-game.f0)/(a5?2.5:4));if(game.idle>4)m*=a5?.75:.55;ai.speedMul=m;if(!fzA)aiChase(ai,ch,dt)}
- else{ai.speedMul=AGE56()?(game.roundT<10?1.05:game.roundT<20?.86:.7):(game.roundT<8?1:game.roundT<16?.8:.6);
-  if(game.roundT>(AGE56()?50:45)){if(hidden(ai,ch)){if(!ai.seg&&!ai.path.length)goTo(ai,closest(ai.x,ai.y,ch.sp))}else{ai.path=[];if(!ai.seg){ai.bub='Κουράστηκα!';ai.bubT=.3}}}else if(!fzA)aiFlee(ai,ch,dt);
+ if(game.childRole==='runner'){const a5=AGE56();let m=game.diff*(1+Math.max(0,game.roundT-(a5?30:40))*.012)*Math.min(1,.35+.65*Math.max(0,game.roundT-game.f0)/(a5?2.5:4));if(game.idle>4)m*=a5?.88:.55;ai.speedMul=m;if(!fzA)aiChase(ai,ch,dt)}
+ else{ai.speedMul=AGE56()?(game.roundT<10?1.15:game.roundT<20?.96:.8):(game.roundT<8?1:game.roundT<16?.8:.6);
+  if(game.roundT>(AGE56()?60:45)){if(hidden(ai,ch)){if(!ai.seg&&!ai.path.length)goTo(ai,closest(ai.x,ai.y,ch.sp))}else{ai.path=[];if(!ai.seg){ai.bub='Κουράστηκα!';ai.bubT=.3}}}else if(!fzA)aiFlee(ai,ch,dt);
   if(ch.follow&&!fzC){ch.think-=dt;if(ch.think<=0){ch.think=.35;const g=goal(ch,ai);if(g.id)goTo(ch,g.id)}}}
  if(!fzC)step(ch,dt);else{ch.moving=false;place(ch)}
  if(!fzA)step(ai,dt);else{ai.moving=false;place(ai)}
@@ -954,12 +960,12 @@ function updPlay(dt){const ch=game.child,ai=game.ai,L=game.L;game.roundT+=dt;gam
  if(game.hintAt)game.hintAt.t-=dt}
 function hint(q){const ch=game.child,hs=(t,p)=>{if(!q)say(t,p)};
  if(game.childRole==='runner'){const it=game.items.find(i=>!i.got);if(it&&!game.nestOpen){game.hintAt={x:it.x,y:it.y-58,t:3};hs(`Πάτα πάνω στο ${NM[ch.sp].item}!`,2)}else{const n=game.N[game.rd.nest];game.hintAt={x:n.x,y:n.y-40,t:3};hs(`Τρέξε ${NM[ch.sp].home}!`,2)}}
- else{game.hintAt={x:game.ai.x,y:game.ai.y-60,t:3};hs(`Πάτα πάνω ${NM[game.ai.sp].sto}!`,2)}}
+ else{game.hintAt={x:game.ai.x,y:game.ai.y-60,t:3,ai:1};hs(`Πάτα πάνω ${NM[game.ai.sp].sto}!`,2)}}
 function endRound(res){const ch=game.child,ai=game.ai;game.state='tsak';game.tsakT=2.6;game.result=res;ch.path=[];ai.path=[];ch.follow=false;ch.pending=null;ai.pending=null;game.hintAt=null;
  const mx=(ch.x+ai.x)/2,my=Math.min(ch.y,ai.y)-60;confetti(mx,my-40,res==='safe'?24:40);game.shake=.35;
  if(res==='safe'){S('safe');burst(ch.x,ch.y-60,'star',18);ch.happy=true;ch.act='hop';ch.actT=0;floatText('Σώθηκες!',ch.x,ch.y-220,'#1d5fae',110)}
  else{S('tsak');burst(mx,my,'heart',14);burst(mx,my,'star',10);floatText('Τσακ!',mx,my-140);const caught=res==='caught'?ch:ai,w=caught===ch?ai:ch;caught.mode='spin';caught.spin=0;w.happy=true;w.act='hop';w.actT=0}
- if(game.childRole==='runner'){if(res==='caught'&&game.roundT<14)game.diff=Math.max(AGE56()?.66:.55,game.diff-.06);if(res==='safe'&&game.roundT<30)game.diff=Math.min(AGE56()?1.08:.95,game.diff+.04)}
+ if(game.childRole==='runner'){if(res==='caught'&&game.roundT<14)game.diff=Math.max(AGE56()?.74:.55,game.diff-.06);if(res==='safe'&&game.roundT<30)game.diff=Math.min(AGE56()?1.2:.95,game.diff+.04)}
  const last=game.round===2;let l;
  if(res==='caught')l='Τσακ! Σε έπιασε! Μπράβο, έπαιξες τέλεια!';
  else if(res==='catch')l=`Τσακ! ${cap(NM[ai.sp].pr)} έπιασες! Μπράβο!`;
@@ -999,7 +1005,14 @@ function drawNest(){if(game.state!=='play'||game.childRole!=='runner'||!game.chi
  const g=ctx.createRadialGradient(n.x,n.y-40,10,n.x,n.y-40,R);g.addColorStop(0,on?'rgba(255,214,90,.75)':'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=g;circ(n.x,n.y-40,R)}
 function drawNestArrow(){if(game.state!=='play'||game.childRole!=='runner'||!game.nestOpen)return;const n=game.N[game.rd.nest],y=n.y-165-(.5+.5*Math.sin(T*4))*14;ctx.fillStyle='#fff';poly([n.x-30,y-4,n.x+30,y-4,n.x,y+32]);ctx.fillStyle='#ffd23f';poly([n.x-21,y,n.x+21,y,n.x,y+22])}
 function drawItems(){if(game.state!=='play'&&game.state!=='tsak')return;const k={fish,bone,cheese}[ITEM[game.child?game.child.sp:'cat']];for(const it of game.items){if(it.got)continue;const y=it.y-58+Math.sin(T*3+it.x)*6;ctx.fillStyle='rgba(255,246,180,.6)';circ(it.x,y,36+Math.sin(T*4+it.x)*3);k(it.x,y,1.25)}}
-function drawHint(){const h=game.hintAt;if(!h||h.t<=0||game.state!=='play')return;const k=(T*1.6)%1;ctx.strokeStyle=`rgba(255,138,61,${1-k})`;ctx.lineWidth=9;ctx.beginPath();ctx.arc(h.x,h.y,40+k*80,0,TAU);ctx.stroke();if(HANDIMG.complete&&HANDIMG.naturalWidth){const bo=Math.max(0,Math.sin(T*7))*16;ctx.drawImage(HANDIMG,h.x-34,h.y-9+bo+8,92,124)}}
+function drawHint(){const h=game.hintAt;if(!h||h.t<=0||game.state!=='play')return;const k=(T*1.6)%1,f=h.ai&&game.ai,hx=f?game.ai.x:h.x,hy=f?game.ai.y-60:h.y;ctx.strokeStyle=`rgba(255,138,61,${1-k})`;ctx.lineWidth=9;ctx.beginPath();ctx.arc(hx,hy,40+k*80,0,TAU);ctx.stroke();if(HANDIMG.complete&&HANDIMG.naturalWidth){const bo=Math.max(0,Math.sin(T*7))*16;ctx.drawImage(HANDIMG,hx-34,hy-9+bo+8,92,124)}
+ if(h.demo){const t=game.roundT,lab=t<game.f0?'look':t<game.f0+1.6?'you':null;if(lab)CL=[hx,Math.max(VB.y0+130,hy-232),lab]}}
+let CL=null;
+function coachLabel(x,y,lab){const txt=lab==='look'?'Κοίτα!':'Τώρα εσύ!';ctx.save();ctx.font=FONT(50);
+ const ew=lab==='look'?92:0,w=ctx.measureText(txt).width+ew+72,hh=92,X=Math.max(VB.x0+16,Math.min(VB.x1-w-16,x-w/2)),k=Math.min(1,(lab==='look'?game.roundT:game.roundT-game.f0)*5);
+ ctx.globalAlpha=k;ctx.fillStyle='rgba(8,38,70,.3)';rr(X,y+10,w,hh,46);ctx.fillStyle='#ffd23f';rr(X-6,y-6,w+12,hh+12,52);ctx.fillStyle='#fff';rr(X,y,w,hh,46);
+ let cx=X+36;if(ew){for(const dx of[0,42]){ctx.fillStyle='#fff';ctx.strokeStyle='#9aa7b6';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+dx+18,y+hh/2,17,24,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#1c2b3d';ell(cx+dx+22,y+hh/2+5,8,10)}cx+=ew}
+ ctx.fillStyle='#1d5fae';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,cx,y+hh/2+3);ctx.restore()}
 function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#5db8ec';ctx.fillRect(0,0,cv.width,cv.height);if(!LS||!game.N)return;
  const k=game.shake>0?game.shake/.35:0,D=sc*dpr,sx=(Math.random()-.5)*16*k*D,sy=(Math.random()-.5)*12*k*D,M=[D,0,0,D,ox*dpr+sx,oy*dpr+sy],img=c=>{ctx.setTransform(1,0,0,1,sx,sy);ctx.drawImage(c,0,0);ctx.setTransform(...M)};
  img(LS.sky);rays();clouds();drawBirds();img(LS.far);drawSea();img(LS.mid);
@@ -1007,7 +1020,7 @@ function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#5db8ec';ctx.fill
  const as=Object.values(game.an).sort((a,b)=>(a.rest?-1e4:a.by)-(b.rest?-1e4:b.by));for(const a of as)drawAnimal(a);
  game.L.front();drawItems();drawHint();drawNestArrow();drawBF();
  if(game.state==='sleep'){ctx.fillStyle='rgba(18,26,78,.42)';ctx.fillRect(VB.x0-20,VB.y0-20,VB.x1-VB.x0+40,VB.y1-VB.y0+40)}
- drawFx();for(const a of as){drawMarker(a);drawBub(a)}}
+ drawFx();for(const a of as){drawMarker(a);drawBub(a)}if(CL){coachLabel(...CL);CL=null}}
 
 /* ---------- images for the interface ---------- */
 const IMG={};
@@ -1116,11 +1129,13 @@ let booted=false;
 function boot(){if(booted)return;booted=true;initVoice();resize();buildImgs();showPortal();requestAnimationFrame(loop);
  try{if(document.fonts&&document.fonts.load)document.fonts.load(FONT(40),'ΑΖΟΡ Τσακ αβγ').then(()=>{buildLayers();buildImgs()}).catch(()=>{})}catch(e){}}
 /* ===================== the portal: 9 games in one yard ===================== */
-const PG={g:null,inst:null,timers:[],ask:'',hint:null,lastAct:0,idleMs:2800};
+const PG={g:null,inst:null,timers:[],ask:'',hint:null,lastAct:0,idleMs:2800,demo:false,miss:0,lv:0,askAt:0};
 const PROG=(()=>{const p=store.get('prog',{});return p&&typeof p==='object'&&!Array.isArray(p)?p:{}})();
 const prog=id=>PROG[id]||(PROG[id]={lv:0,st:0});
 const saveProg=()=>store.set('prog',PROG);
-function snd(n){if(!AC)return;try{SFX[n]()}catch(e){}}
+const FLOOR={market:2,code:2,abc:2,seq:1,mem:2,orch:2,maze:2};
+const curLv=g=>Math.min(Math.max(prog(g.id).lv,AGE56()?FLOOR[g.id]||0:0),g.n-1);
+function snd(n){if(n==='nope'&&game.state==='mg')PG.miss++;if(!AC)return;try{SFX[n]()}catch(e){}}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
@@ -1138,7 +1153,15 @@ function ptOf(el){const r=el.getBoundingClientRect(),L=$('#layer').getBoundingCl
 function handAt(x,y,ms){const h=$('#hand');h.style.transitionDuration=ms+'ms';h.style.transform=`translate(${(x-41).toFixed(1)}px,${(y-10).toFixed(1)}px)`}
 function fly(html,a,b){const ok=x=>Array.isArray(x)||(x&&x.isConnected);if(!ok(a)||!ok(b))return;const p=Array.isArray(a)?a:ptOf(a),q=Array.isArray(b)?b:ptOf(b),g=document.createElement('div');g.className='ghost';g.innerHTML=html;$('#layer').appendChild(g);
  g.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`;void g.offsetWidth;g.style.transition='transform .7s cubic-bezier(.3,.7,.4,1),opacity .35s .75s';g.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-50%)`;g.style.opacity='0';setTimeout(()=>g.remove(),1300)}
-function stopShow(){HD.gen++;HD.on=false;const h=$('#hand');if(h)h.hidden=true}
+function stopShow(){HD.gen++;HD.on=false;const h=$('#hand');if(h)h.hidden=true;coach(null)}
+/* the example at the start: «Κοίτα!», the hand plays one move, «Τώρα εσύ!» */
+function coach(k,ms){const c=$('#coach');if(!c)return;clearTimeout(HD.ct);if(!k){c.hidden=true;return}
+ c.querySelector('.ce').textContent=k==='look'?'👀':'👆';c.querySelector('b').textContent=k==='look'?'Κοίτα!':'Τώρα εσύ!';
+ c.hidden=false;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');if(ms)HD.ct=setTimeout(()=>{c.hidden=true},ms)}
+async function demo(){if(performance.now()-PG.askAt>15000){PG.demo=false;return}
+ let st=null;try{st=PG.hint()}catch(e){}if(!st||!st.length)return;PG.demo=false;
+ const g=HD.gen+1;coach('look');talk('Κοίτα!',2);await showMe([{wait:650},...st]);
+ if(HD.gen!==g||game.state!=='mg')return;coach('you',1900);talk('Τώρα εσύ!',2);PG.lastAct=performance.now()}
 async function showMe(steps){if(!steps||!steps.length)return;const g=++HD.gen,live=()=>g===HD.gen,h=$('#hand'),pause=ms=>new Promise(res=>setTimeout(res,ms));HD.on=true;
  const f=steps.find(s=>s.tap||s.hover||s.drag),p0=f?(f.drag?f.drag[0]:ptOf(f.tap||f.hover[0])):[800,600];
  handAt(p0[0]+90,p0[1]+160,0);h.classList.remove('tap','press');h.hidden=false;await pause(60);
@@ -1151,9 +1174,9 @@ async function showMe(steps){if(!steps||!steps.length)return;const g=++HD.gen,li
   else if(s.wait)await pause(s.wait)}
  await pause(600);if(live()){h.hidden=true;HD.on=false}}
 const IDLE={title:'#b-play',wheel:'#b-go',end:'#b-next',out:'#b-outok',pause:'#b-resume'};
-document.addEventListener('pointerdown',()=>{PG.lastAct=performance.now();if(HD.on)stopShow()},true);
+document.addEventListener('pointerdown',e=>{PG.lastAct=performance.now();if(HD.on)stopShow();if(PG.demo&&e.target&&e.target.closest&&e.target.closest('#mg-box'))PG.demo=false},true);
 setInterval(()=>{const now=performance.now();if(HD.on||document.hidden)return;
- if(game.state==='mg'){if(!$('#mg-win').hidden||!PG.hint||now-PG.lastAct<PG.idleMs)return;let st=null;try{st=PG.hint()}catch(e){}if(st&&st.length){PG.lastAct=now;PG.idleMs=9000;showMe(st)}}
+ if(game.state==='mg'){if(!$('#mg-win').hidden||!PG.hint)return;if(PG.demo){if(PG.askAt&&now-PG.askAt>900&&(!VO.busy||now>VO.until))demo();return}if(now-PG.lastAct<PG.idleMs)return;let st=null;try{st=PG.hint()}catch(e){}if(st&&st.length){PG.lastAct=now;PG.idleMs=AGE56()?12000:9000;showMe(st)}}
  else if(game.screen==='portal'&&now-PG.lastAct>12000){PG.lastAct=now;showMe([{hover:shuf([...document.querySelectorAll('#tiles .tile')]).slice(0,3)}])}
  else if(IDLE[game.screen]&&now-PG.lastAct>9000){PG.lastAct=now;const b=$(IDLE[game.screen]);if(b&&b.offsetParent)showMe([{tap:b}])}},400);
 
@@ -1175,20 +1198,20 @@ function showPortal(){stopGame();toAttract();buildTiles();show('portal');if(sett
 function openGame(g){unlock();if(!game.sessionStart)game.sessionStart=performance.now();if(timeUp())return showSleep();
  if(g.id==='chase'){showTitle();talk('Ποιος κυνηγάει ποιον; Πάτα «Παίξε»!',2);return}
  stopVoice();PG.g=g;game.state='mg';hud(false);music(!!(g.music&&settings.music&&unlocked));
- $('#s-mg').style.setProperty('--c',g.c);$('#mg-name').textContent=g.name;show('mg');playLevel()}
+ $('#s-mg').style.setProperty('--c',g.c);$('#mg-name').textContent=g.name;show('mg');PG.demo=true;playLevel()}
 function stopGame(){stopShow();for(const t of PG.timers)clearTimeout(t);PG.timers=[];try{PG.inst&&PG.inst.stop&&PG.inst.stop()}catch(e){}PG.inst=null}
 function playLevel(){const g=PG.g;if(!g)return;const p=prog(g.id);stopGame();$('#mg-win').hidden=true;$('#mg-st').textContent='★ '+p.st;$('#mg-pip').innerHTML='';$('#mg-ask').textContent='';PG.ask='';
- const box=$('#mg-box');box.innerHTML='';PG.hint=null;PG.lastAct=performance.now();PG.idleMs=2800;PG.inst=g.run(box,mkApi(Math.min(p.lv,g.n-1)))||{}}
+ const box=$('#mg-box');box.innerHTML='';PG.hint=null;PG.lastAct=performance.now();PG.idleMs=AGE56()?6000:2800;PG.miss=0;PG.askAt=0;PG.lv=curLv(g);PG.inst=g.run(box,mkApi(PG.lv))||{}}
 function mkApi(lv){return{lv,a5:AGE56(),say:talk,
- ask(t,pri=2){PG.ask=t;$('#mg-ask').textContent=t;talk(t,pri)},
+ ask(t,pri=2){PG.ask=t;if(!PG.askAt)PG.askAt=performance.now();$('#mg-ask').textContent=t;talk(t,pri)},
  pip(n,i){$('#mg-pip').innerHTML=n>9?'':Array.from({length:n},(_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')},
  boom,win:levelWin,hint(fn){PG.hint=fn}}}
 function boom(n=34){const box=$('#s-mg');for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.cssText=`left:${(4+Math.random()*92).toFixed(1)}%;background:${pick(['#ff8a3d','#ffd23f','#5ec26a','#4ea8ff','#ff6b9a','#b07cff'])};animation-delay:${(Math.random()*.35).toFixed(2)}s;--dx:${Math.round((Math.random()*2-1)*240)}px;--r:${Math.round((Math.random()*2-1)*720)}deg`;box.appendChild(s);setTimeout(()=>s.remove(),2900)}}
-function levelWin(o={}){const g=PG.g;if(!g)return;const p=prog(g.id);let fresh;
+function levelWin(o={}){const g=PG.g;if(!g)return;PG.demo=false;const p=prog(g.id);let fresh,skip=false;
  if('fresh' in o){fresh=!!o.fresh&&p.st<g.n;if(fresh)p.st++;if(o.lv!=null)p.lv=o.lv}
- else{fresh=p.lv>=p.st&&p.st<g.n;if(fresh)p.st++;p.lv=Math.min(p.lv+1,g.n-1)}
- saveProg();$('#mg-st').textContent='★ '+p.st;const t=o.title||'Μπράβο!';
- later(o.delay||450,()=>{snd('sticker');boom();$('#mg-wst').src=IMG.bigstar;$('#mg-wst').hidden=!fresh;$('#mg-wt').textContent=t;$('#mg-win').hidden=false;talk(fresh?t+' Κέρδισες ένα αστέρι!':t,3);
+ else{const lv=Math.max(PG.lv,p.lv);skip=AGE56()&&!PG.miss&&lv+2<=g.n-1;fresh=lv>=p.st&&p.st<g.n;if(fresh)p.st=Math.min(g.n,p.st+(skip?2:1));p.lv=Math.min(lv+(skip?2:1),g.n-1)}
+ saveProg();$('#mg-st').textContent='★ '+p.st;const t=o.title||(skip?'Τέλεια! Χωρίς κανένα λάθος!':'Μπράβο!');
+ later(o.delay||450,()=>{snd('sticker');boom();$('#mg-wst').src=IMG.bigstar;$('#mg-wst').hidden=!fresh;$('#mg-wt').textContent=t;$('#mg-win').hidden=false;talk(fresh?t+(skip?' Κέρδισες δύο αστέρια!':' Κέρδισες ένα αστέρι!'):t,3);
   if(timeUp())later(3400,()=>{stopGame();showSleep()})})}
 $('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;unlock();goFull();snd('pop');b.classList.add('go');const g=GM[+b.dataset.i];setTimeout(()=>openGame(g),200)});
 const home=()=>{stopVoice();showPortal()};
